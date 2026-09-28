@@ -1,0 +1,15 @@
+Step-1: Install java - yum install java-21-amazon-corretto
+
+Step-2: Goto Jenkins.io and click on Download
+
+Step-3: Enter below commands
+sudo wget -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/rpm/jenkins.repo
+sudo yum upgrade
+# Add required dependencies for the jenkins package
+sudo yum install fontconfig java-21-openjdk
+sudo yum install jenkins
+
+Step-4: Systemctl status jenkins
+
+Step-5: Systemctl start jenkins (or) service jenkins start (Use this coomand if jenkins is not started)
