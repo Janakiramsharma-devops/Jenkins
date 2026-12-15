@@ -80,7 +80,7 @@ Now based on your system os select and goto that file(start file):
 ---> cd linux-x86-64
 ---> ll
  Now execute the sonar script:
----> ./sonar.sh
+---> ./sonar.sh start   //We can do start, stop, restart and status check with this sonar.sh script only
 
 
 
