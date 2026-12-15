@@ -1,1 +1,146 @@
+First take 3 seperate EC2 servers for Jenkins, Sonarqube (CQA), nexus. Install all the tools in their server.
+
+First install jenkins in jenkins server, also install git in same jenkins server and access the jenkins with IP and with port 8080.
+Configure maven and install a plugin called Pipeline Stage View (Optional).
+
+Now write the pipeline to get the source code.
+PIPELINE:
+`````````
+pipeline {
+  agent any
+  tools {
+    maven 'mymaven'
+  }
+
+  stages{
+    stage("code") {
+      steps {
+        get "https://github.com/Janakiramsharma-devops/one.git"
+      }
+    }
+    stage("Build") {
+      steps {
+        sh 'mvn clean install'
+      }
+    }
+  }
+}
+
+NOW BUILD THE JOB ONCE TO GET THE CODE IN YOUR SERVER. AFTER THAT WE WILL PERFORM CQA (Code Quality Analysis)
+
+
+Now goto sonar server and install SonarQube. SonarQube requires java dependencies so first install java-17 version
+
+---> yum install java-17-amazon-corretto -y
+
+Now install sonarqube using below commands:
+--> #! /bin/bash
+    #Launch an instance with 9000 and t2.medium
+    cd /opt/
+    wget https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-8.9.6.50800.zip
+    unzip sonarqube-8.9.6.50800.zip
+    yum install java-17-amazon-corretto -y
+    useradd sonar
+    chown sonar:sonar sonarqube-8.9.6.50800 -R
+    chmod 777 sonarqube-8.9.6.50800 -R
+    su - sonar
+
+    #run this on server manually
+    #sh /opt/sonarqube-8.9.6.50800/bin/linux/sonar.sh start
+    #echo "user=admin & password=admin"
+
+---> ll
+
+After installing we will get a zip, unzip that file:
+---> unzip file_name
+
+Now add a user called sonar:
+---> useradd sonar
+
+Now change the owner permissions for that extracted or unzip file to sonar:
+---> chown -R sonar:sonar unzip_filename
+
+Now switch to sonar user
+---> su - sonar
+
+We installed sonarqube in /opt folder so go to that folder:
+---> cd /opt
+---> ll
+
+In opt folder we have sonarqube file go to that file:
+---> cd sonarqube-file
+---> ll
+
+Now start the sonar service for that we have go to go bin folder
+NOTE: TO START OR STOP ANY LIKE SONAR, TOMCAT, NEXUS THE SCRIPT WILL PRESENT IN BIN FOLDER
+---> cd bin/
+---> ll
+
+Now based on your system os select and goto that file(start file):
+---> cd linux-x86-64
+---> ll
+ Now execute the sonar script:
+---> ./sonar.sh
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
