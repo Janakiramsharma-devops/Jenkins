@@ -136,6 +136,46 @@ pipeline {
   }
 }
 
+Now again build the pipeline to perform CQA stage.
+
+After tha we need to add Quality Gates into our pipeline next after to CQA stage.
+To get the syntax for Quality Gates again go to pipeline syntax and select: waitforqualityGateAnalysis.... option
+Add old sonar credentials and generate the pipeline script. Copy and paste in our pipeline
+
+pipeline {
+  agent any
+  tools {
+    maven 'mymaven'
+  }
+
+  stages{
+    stage ("code") {
+      steps {
+        get "https://github.com/Janakiramsharma-devops/one.git"
+      }
+    }
+    stage ("Build") {
+      steps {
+        sh 'mvn clean install'
+      }
+    }
+    stage ("CQA"){
+      steps {
+        withSonarQubeEnv(credentialsId: 'mysonar') {
+          sh '''
+            mvn clean verify \
+            //get the commands from sonarqube
+          '''
+        }
+      }
+    }
+    stage ("QualityGates") {
+      steps {
+        waitForQualityGate abortPipeline: true, credentials: 'sonar'
+      
+  }
+}
+
 
 
 
