@@ -29,6 +29,12 @@ pipeline {
 NOW BUILD THE JOB ONCE TO GET THE CODE IN YOUR SERVER. AFTER THAT WE WILL PERFORM CQA (Code Quality Analysis)
 
 
+
+@*@*@*@*@*@*@*@*@*@*@*@*@@*@*@*@*@*@*@*@*@*@*@*@*@*@*@*@@*@*@*@*@*@*@*@*@*@*@*@*@@*@*@*@*@*@*@*@*@*@*@*@*@*@*@*@@*@*@*@*@*@*@*@*@*@*@*@*@@*@*@*@*@*@*@*@*@*@*@*@*@*@*@*@
+`````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````
+SONARQUBE INSTALLITION:
+
+
 Now goto sonar server and install SonarQube. SonarQube requires java dependencies so first install java-17 version
 
 ---> yum install java-17-amazon-corretto -y
@@ -81,6 +87,60 @@ Now based on your system os select and goto that file(start file):
 ---> ll
  Now execute the sonar script:
 ---> ./sonar.sh start   //We can do start, stop, restart and status check with this sonar.sh script only
+
+Now access the sonar with your IP and with port number 9000. Add 9000 port in your security Group before accessing the sonar.
+Default username: admin
+        password: admin
+
+After that now you set your new password.
+
+@*@*@*@*@*@*@*@*@*@*@*@*@@*@*@*@*@*@*@*@*@*@*@*@*@*@*@*@@*@*@*@*@*@*@*@*@*@*@*@*@@*@*@*@*@*@*@*@*@*@*@*@*@*@*@*@@*@*@*@*@*@*@*@*@*@*@*@*@@*@*@*@*@*@*@*@*@*@*@*@*@*@*@*@
+`````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````
+
+
+So we have Sonarqube, now we have to integrate it with jenkins
+Install sonar plugin in jenkins: sonarQube Scanner
+
+Go to manage jenkins and we have SonarQube server option there add the sonarqube
+    Click on Add sonarqube give name and sonarqube url and add the token (secret text) not username and password. We have to generate a token
+
+SonarQube is integrated with jenkin, now use it in our pipeline.
+
+To use sonar write a CQA stage in pipeline and in steps to get the syntax go to PIPELINE SYNTaX.
+Select: withSonarQubeENV option and after that add the credentials and click on Genetare pipeline script. Copy and paste in our pipeline
+
+pipeline {
+  agent any
+  tools {
+    maven 'mymaven'
+  }
+
+  stages{
+    stage ("code") {
+      steps {
+        get "https://github.com/Janakiramsharma-devops/one.git"
+      }
+    }
+    stage ("Build") {
+      steps {
+        sh 'mvn clean install'
+      }
+    }
+    stage ("CQA"){
+      steps {
+        withSonarQubeEnv(credentialsId: 'mysonar') {
+          sh '''
+            mvn clean verify \
+            //get the commands from sonarqube
+          '''
+  }
+}
+
+
+
+
+
+
 
 
 
