@@ -180,7 +180,7 @@ Now with sonarqube we can scan the code to find the bugs. After that we can get 
 It might thorugh issue if we deploy that WAR file. So to overcome this issue we are using Quality Gate in above pipelin. Which means if there are bugs identified with SonarQube then automatically it will abort the pipeline.
 So WAR file won't get generate. Only when there is no bugs then only next stage will start (which means Artifact stage).
 
-Artifact Stage: Continue with above pipeline and in our 3rd EC2 server install nexus
+Artifact Stage: Continue with above pipeline and in our 3rd EC2 server install nexus. Same installation process like SonarQube. Install Nexus Artifact Uploader plugin in Jenkins.
 
 pipeline {
   agent any
@@ -216,10 +216,29 @@ pipeline {
     }
     stage ("Artifact") {
       steps {
-        
+        //Go to pipeline systan and find nexusArtifactUploader and add details and generate pipeline script and paste the script and build the pipeline
+
+        nexusArtifactUploader artifact: (.....)
+
+        //here in artifactUploader script we need to give our code vesrion name and version ID. If developers change the Version ID in pom.xml we have to change that version ID manaully everytime. To overcome this issue we will pass the 
+          Version ID in run time (which means while building the pipeline we will select the version ID based on pom.xml. For that first install a plugin in jenkins called PIPELINE UTILITY STEPS. and add this script and make changes according
+          to your pom.xml also add a script in pipeline to define the pom.xml path
+        //Sample script
+
+          script {
+            def pom = readMavenPom file: 'pom.xml'
+            nexusArtifactUploader artifacts: [[artifactId: 'myweb', classifier: ", file: 'target/myweb.war', type: 'war']], credentialsId: 'nexus', groupId: 'give_groupId_from_pom.xml', nexusUrl: 'give_nexus_url', nexusVersion: 'nexus3', protocol: 'http', repository: 'give_your_nexus_repository_name', version: 'give_version_from_pom.xml'
+          }
+      }
+    }
   }
 }
-  
+
+Now build the pipeline for 3 time build will get fail because it requires permissions. So allow permissions in ManageJenkins/in-progress Script Approval. Now when ever we hit build automaticallu groupID and version will get from POM>XML.
+Also we can automate complete process by using Build Periodically by using webhooks in github.
+
+
+Now deploy the WAR file from Nexus and deploy the file in Tomcat. for that take another new EC2 server and install tomcat. And integrate tomcat with jenkins by installing a plugin called deployToContainer and configure in post-build-actions. 
 
 
 
