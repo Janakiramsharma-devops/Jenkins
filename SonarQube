@@ -169,12 +169,58 @@ pipeline {
         }
       }
     }
-    stage ("QualityGates") {
+    stage ("QualityGates") {    //To add this stage we need to give webhooks from sonarqube. Give jenkins URL in sonarqube ending with /sonarqube-webhook
       steps {
         waitForQualityGate abortPipeline: true, credentials: 'sonar'
       
   }
 }
+
+Now with sonarqube we can scan the code to find the bugs. After that we can get a WAR file. But even if there are bug in code still jenkins pipeline will create WAR file and we will store the that WAR file in artifact.
+It might thorugh issue if we deploy that WAR file. So to overcome this issue we are using Quality Gate in above pipelin. Which means if there are bugs identified with SonarQube then automatically it will abort the pipeline.
+So WAR file won't get generate. Only when there is no bugs then only next stage will start (which means Artifact stage).
+
+Artifact Stage: Continue with above pipeline and in our 3rd EC2 server install nexus
+
+pipeline {
+  agent any
+  tools {
+    maven 'mymaven'
+  }
+
+  stages{
+    stage ("code") {
+      steps {
+        get "https://github.com/Janakiramsharma-devops/one.git"
+      }
+    }
+    stage ("Build") {
+      steps {
+        sh 'mvn clean install'
+      }
+    }
+    stage ("CQA"){
+      steps {
+        withSonarQubeEnv(credentialsId: 'mysonar') {
+          sh '''
+            mvn clean verify \
+            //get the commands from sonarqube
+          '''
+        }
+      }
+    }
+    stage ("QualityGates") {    //To add this stage we need to give webhooks from sonarqube. Give jenkins URL in sonarqube ending with /sonarqube-webhook
+      steps {
+        waitForQualityGate abortPipeline: true, credentials: 'sonar'
+      }
+    }
+    stage ("Artifact") {
+      steps {
+        
+  }
+}
+  
+
 
 
 
